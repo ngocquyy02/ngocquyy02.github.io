@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giáo trình Network Security Engineer | _ngquyys</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Be Vietnam Pro & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            cyber: {
+              bg: '#070b14',
+              surface: '#0d1424',
+              card: '#111a2e',
+              cyan: '#06b6d4',
+              cyanLight: '#22d3ee',
+              violet: '#8b5cf6',
+              violetLight: '#a78bfa',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      background-color: #070b14;
+      color: #e2e8f0;
+    }
+
+    body {
+      background-color: #070b14;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Thanh cuộn tinh tế */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070b14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.35);
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(34, 211, 238, 0.55);
+    }
+
+    /* Canvas nền chuyển động nhẹ */
+    #network-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Bề mặt kính mờ với góc bo vừa phải (8px - 12px) */
+    .glass-panel {
+      background: rgba(13, 20, 36, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(139, 92, 246, 0.18);
+    }
+
+    .glass-card {
+      background: rgba(17, 26, 46, 0.74);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(34, 211, 238, 0.36);
+    }
+
+    /* Gradient chữ nhẹ */
+    .text-gradient {
+      background: linear-gradient(120deg, #22d3ee 0%, #a78bfa 60%, #8b5cf6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Tab chương đang chọn trên thanh ngang */
+    .chapter-tab-active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.18) 0%, rgba(139, 92, 246, 0.18) 100%);
+      border-color: rgba(34, 211, 238, 0.5) !important;
+      color: #f8fafc !important;
+    }
+
+    /* Bài học đang chọn ở thanh dọc bên trái */
+    .lesson-item-active {
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.16) 0%, rgba(139, 92, 246, 0.1) 100%);
+      border-left: 3px solid #22d3ee !important;
+      color: #f8fafc !important;
+    }
+
+    /* Accordion smooth */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.24s ease-out;
+    }
+    .accordion-content.open {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    /* Chuyển cảnh nhẹ giữa Trang chủ và Phần học */
+    @keyframes fadeInSoft {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in-soft {
+      animation: fadeInSoft 0.28s ease-out forwards;
+    }
+
+    /* ===== Nội dung bài học thật: văn bản, danh sách, bảng, code, ASCII ===== */
+    .lesson-rich p {
+      font-size: 0.875rem;
+      line-height: 1.75;
+      color: #cbd5e1;
+    }
+    @media (min-width: 640px) {
+      .lesson-rich p { font-size: 0.9375rem; }
+    }
+    .lesson-rich strong { color: #f1f5f9; font-weight: 600; }
+    .lesson-rich em { color: #e2e8f0; }
+
+    .lesson-rich ul,
+    .lesson-rich ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .lesson-rich ul > li {
+      position: relative;
+      padding-left: 1.15rem;
+      font-size: 0.875rem;
+      line-height: 1.72;
+      color: #cbd5e1;
+    }
+    .lesson-rich ul > li::before {
+      content: '';
+      position: absolute;
+      left: 0.15rem;
+      top: 0.62rem;
+      width: 0.4rem;
+      height: 0.4rem;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #22d3ee, #a78bfa);
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.45);
+    }
+    .lesson-rich ol { counter-reset: lesson-ol; }
+    .lesson-rich ol > li {
+      position: relative;
+      padding-left: 2.1rem;
+      counter-increment: lesson-ol;
+      font-size: 0.875rem;
+      line-height: 1.72;
+      color: #cbd5e1;
+      min-height: 1.5rem;
+    }
+    .lesson-rich ol > li::before {
+      content: counter(lesson-ol);
+      position: absolute;
+      left: 0;
+      top: 0.12rem;
+      width: 1.45rem;
+      height: 1.45rem;
+      border-radius: 0.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: #67e8f9;
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.28);
+    }
+    @media (min-width: 640px) {
+      .lesson-rich ul > li,
+      .lesson-rich ol > li { font-size: 0.9375rem; }
+    }
+
+    /* Bảng dữ liệu dark theme */
+    .rich-table-wrap {
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: 0.75rem;
+      overflow-x: auto;
+      background: rgba(2, 6, 23, 0.55);
+      -webkit-overflow-scrolling: touch;
+    }
+    table.rich-table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      line-height: 1.6;
+    }
+    table.rich-table thead th {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(2, 6, 23, 0.95));
+      color: #67e8f9;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      text-align: left;
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid rgba(139, 92, 246, 0.35);
+      vertical-align: bottom;
+    }
+    table.rich-table thead th strong { color: inherit; font-weight: 600; }
+    table.rich-table tbody td {
+      padding: 0.65rem 0.9rem;
+      border-top: 1px solid rgba(51, 65, 85, 0.55);
+      color: #cbd5e1;
+      vertical-align: top;
+    }
+    table.rich-table tbody td:first-child { color: #f1f5f9; font-weight: 500; }
+    table.rich-table tbody tr:nth-child(even) { background: rgba(30, 41, 59, 0.28); }
+    table.rich-table tbody tr:hover { background: rgba(30, 41, 59, 0.5); }
+
+    /* Khối code CLI/Python/YAML tối màu + nút Copy */
+    .code-shell {
+      border-radius: 0.75rem;
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      background: #050914;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(148, 163, 184, 0.06), 0 10px 30px -18px rgba(0, 0, 0, 0.8);
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.5rem 0.75rem 0.5rem 0.9rem;
+      background: rgba(15, 23, 42, 0.88);
+      border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+    }
+    .code-label {
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+    .code-label strong { color: #f8fafc; font-weight: 600; }
+    .code-shell pre {
+      margin: 0;
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      line-height: 1.65;
+      color: #dbeafe;
+      tab-size: 2;
+      -webkit-overflow-scrolling: touch;
+    }
+    .code-shell code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: pre;
+    }
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(71, 85, 105, 0.9);
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .copy-btn:hover { color: #67e8f9; border-color: rgba(34, 211, 238, 0.55); background: rgba(15, 23, 42, 0.95); }
+    .copy-btn.copy-btn-ok { color: #6ee7b7; border-color: rgba(52, 211, 153, 0.55); background: rgba(6, 78, 59, 0.35); }
+
+    /* Sơ đồ ASCII: font JetBrains Mono, cuộn ngang không vỡ dòng */
+    .ascii-shell {
+      border-radius: 0.75rem;
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      background: rgba(2, 6, 23, 0.72);
+      overflow: hidden;
+    }
+    .ascii-shell pre {
+      margin: 0;
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.6875rem;
+      line-height: 1.6;
+      color: #bae6fd;
+      tab-size: 2;
+      -webkit-overflow-scrolling: touch;
+    }
+    .ascii-shell code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: pre;
+    }
+    @media (min-width: 640px) {
+      .ascii-shell pre { font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-200 antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
+
+  <!-- Nền Canvas hiệu ứng Network Nodes & Cryptography Characters -->
+  <canvas id="network-canvas" aria-hidden="true"></canvas>
+
+  <!-- Ánh sáng nền dịu mắt -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <div class="absolute -top-40 -left-40 w-[30rem] h-[30rem] rounded-full bg-violet-700/10 blur-[120px]"></div>
+    <div class="absolute top-1/3 -right-40 w-[26rem] h-[26rem] rounded-full bg-cyan-600/10 blur-[120px]"></div>
+    <div class="absolute bottom-0 left-1/3 w-[24rem] h-[24rem] rounded-full bg-indigo-800/10 blur-[110px]"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: TRANG CHỦ GIỚI THIỆU (KHÔNG CÓ BẤT KỲ BUTTON NÀO)            -->
+  <!-- Click bất kỳ đâu trên màn hình để chuyển mượt mà sang Phần học       -->
+  <!-- ===================================================================== -->
+  <div
+    id="intro-view"
+    onclick="enterLearningView()"
+    class="relative z-10 min-h-screen flex flex-col justify-center items-center px-4 sm:px-6 py-10 cursor-pointer select-none"
+    title="Nhấn vào bất kỳ vị trí nào để vào phần học"
+  >
+    <div class="w-full max-w-4xl space-y-6 fade-in-soft">
+
+      <!-- Thẻ tiêu đề chính -->
+      <div class="glass-panel rounded-xl p-6 sm:p-9 relative overflow-hidden">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 font-mono text-[11px] sm:text-xs">
+            <span>0x01</span>
+            <span class="text-slate-500">|</span>
+            <span>Cơ bản → Trung cấp → Nâng cao → Chuyên sâu</span>
+          </div>
+          <span class="font-mono text-[10px] tracking-widest uppercase text-violet-300/75">
+            NETSEC // CRYPTO
+          </span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-50 leading-tight">
+          Giáo trình <span class="text-gradient">Network Security Engineer</span>
+        </h1>
+
+        <p class="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+          Lộ trình đào tạo kỹ sư an ninh mạng toàn diện từ nền tảng mạng máy tính, mật mã học, bảo mật hạ tầng, vận hành giám sát chuyên sâu đến triển khai dự án doanh nghiệp thực tế.
+        </p>
+
+        <!-- Thống kê nhanh -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-7">
+          <div class="rounded-lg bg-slate-900/70 border border-slate-800/90 p-3.5">
+            <div class="font-mono text-2xl font-bold text-cyan-300">04</div>
+            <div class="text-xs text-slate-400 mt-0.5">Chương đào tạo</div>
+          </div>
+          <div class="rounded-lg bg-slate-900/70 border border-slate-800/90 p-3.5">
+            <div class="font-mono text-2xl font-bold text-violet-300">33</div>
+            <div class="text-xs text-slate-400 mt-0.5">Bài học thực tế</div>
+          </div>
+          <div class="rounded-lg bg-slate-900/70 border border-slate-800/90 p-3.5">
+            <div class="font-mono text-2xl font-bold text-cyan-300">09</div>
+            <div class="text-xs text-slate-400 mt-0.5">Mục chuẩn / bài</div>
+          </div>
+          <div class="rounded-lg bg-slate-900/70 border border-slate-800/90 p-3.5">
+            <div class="font-mono text-2xl font-bold text-violet-300">12+</div>
+            <div class="text-xs text-slate-400 mt-0.5">Bài tập / bài học</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mục tiêu đạt được sau khi hoàn thành -->
+      <div class="glass-panel rounded-xl p-6 sm:p-7 space-y-4">
+        <div class="flex items-center gap-2 font-mono text-xs text-cyan-400 uppercase tracking-wider">
+          <span>//</span>
+          <span>Mục tiêu đạt được sau khi hoàn thành</span>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <div class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-900/60 border border-slate-800/80">
+            <span class="font-mono text-cyan-400 font-semibold mt-0.5">01</span>
+            <p class="text-slate-300 leading-relaxed">
+              Làm chủ nền tảng mạng máy tính: OSI/TCP-IP, IPv4/IPv6, Subnetting, VLAN, STP, OSPF, BGP và các dịch vụ mạng cốt lõi.
+            </p>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-900/60 border border-slate-800/80">
+            <span class="font-mono text-violet-400 font-semibold mt-0.5">02</span>
+            <p class="text-slate-300 leading-relaxed">
+              Thiết kế và triển khai bảo mật hạ tầng: Cryptography, PKI/TLS, Firewall, ACL, IPsec VPN, IDS/IPS, AAA/NAC và Zero Trust.
+            </p>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-900/60 border border-slate-800/80">
+            <span class="font-mono text-cyan-400 font-semibold mt-0.5">03</span>
+            <p class="text-slate-300 leading-relaxed">
+              Thành thạo giám sát và phân tích sự cố với Wireshark, Syslog, SNMP, NetFlow, Incident Response và Network Forensics.
+            </p>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-lg bg-slate-900/60 border border-slate-800/80">
+            <span class="font-mono text-violet-400 font-semibold mt-0.5">04</span>
+            <p class="text-slate-300 leading-relaxed">
+              Hoàn thiện kiến thức Cloud Networking, tự động hóa Python/Ansible và bảo vệ dự án doanh nghiệp đa chi nhánh (Capstone).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thẻ thông tin tác giả -->
+      <div class="glass-panel rounded-xl p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-cyan-500/20 to-violet-600/25 border border-cyan-400/35 flex items-center justify-center shrink-0">
+              <span class="font-mono font-bold text-base text-cyan-200">NQ</span>
+            </div>
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-widest text-violet-300">Tác giả giáo trình</div>
+              <div class="text-lg font-bold text-slate-100 font-mono">_ngquyys</div>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-2.5 text-xs">
+            <a
+              href="mailto:ngquyys006@gmail.com"
+              onclick="event.stopPropagation()"
+              class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900/75 border border-slate-700/70 hover:border-cyan-400/45 text-slate-200 font-mono transition"
+            >
+              <svg class="w-3.5 h-3.5 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span class="truncate">ngquyys006@gmail.com</span>
+            </a>
+
+            <a
+              href="tel:0338324934"
+              onclick="event.stopPropagation()"
+              class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900/75 border border-slate-700/70 hover:border-violet-400/45 text-slate-200 font-mono transition"
+            >
+              <svg class="w-3.5 h-3.5 text-violet-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+              </svg>
+              <span>0338324934</span>
+            </a>
+
+            <a
+              href="https://www.facebook.com/quy.caongoc.77"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="event.stopPropagation()"
+              class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900/75 border border-slate-700/70 hover:border-cyan-400/45 text-slate-200 font-mono transition sm:col-span-2"
+            >
+              <svg class="w-3.5 h-3.5 text-cyan-400 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
+              </svg>
+              <span class="truncate">https://www.facebook.com/quy.caongoc.77</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dòng gợi ý tinh tế (không phải button) -->
+      <div class="text-center pt-2">
+        <p class="inline-flex items-center gap-2 font-mono text-xs text-slate-400 tracking-wide">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+          Nhấn vào bất kỳ vị trí nào trên màn hình để vào phần học
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: GIAO DIỆN PHẦN HỌC (LEARNING VIEW)                            -->
+  <!-- - Thanh ngang phía trên: 4 Chương + Nút đóng/mở + Nút về Trang chủ    -->
+  <!-- - Thanh dọc bên trái: Danh sách bài học của chương hiện tại + Toggle  -->
+  <!-- - Vùng nội dung chính: CHỈ hiển thị nội dung bài học đang chọn        -->
+  <!-- ===================================================================== -->
+  <div id="learning-view" class="relative z-10 min-h-screen flex flex-col hidden">
+
+    <!-- Thanh ngang phía trên chứa 4 chương (có thể đóng/mở) -->
+    <header
+      id="top-chapter-bar"
+      class="sticky top-0 z-30 glass-panel border-b border-violet-500/20 transition-all duration-250"
+    >
+      <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
+        <!-- Cụm trái: Nút đóng/mở thanh trái + Về Trang chủ -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="toggle-sidebar-btn"
+            onclick="toggleLeftSidebar()"
+            class="p-2 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-cyan-300 transition"
+            title="Đóng/mở danh sách bài học"
+            aria-label="Đóng hoặc mở danh sách bài học"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h16" />
+            </svg>
+          </button>
+
+          <button
+            onclick="returnToIntro()"
+            class="px-2.5 py-2 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-xs font-mono text-slate-300 hover:text-cyan-300 transition flex items-center gap-1.5"
+            title="Quay lại Trang chủ giới thiệu"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6" />
+            </svg>
+            <span class="hidden sm:inline">Trang chủ</span>
+          </button>
+        </div>
+
+        <!-- Cụm giữa: 4 Chương -->
+        <nav
+          id="top-chapters-nav"
+          class="flex-1 flex items-center gap-1.5 overflow-x-auto py-0.5 order-3 lg:order-2 w-full lg:w-auto"
+          aria-label="Danh sách 4 chương"
+        >
+          <!-- Render bằng JavaScript -->
+        </nav>
+
+        <!-- Cụm phải: Nút thu gọn thanh ngang phía trên -->
+        <div class="flex items-center gap-2 shrink-0 order-2 lg:order-3">
+          <button
+            onclick="toggleTopBar()"
+            class="px-2.5 py-2 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-xs font-mono text-slate-400 hover:text-violet-300 transition flex items-center gap-1.5"
+            title="Thu gọn thanh chương phía trên"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+            </svg>
+            <span class="hidden sm:inline">Ẩn thanh trên</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Nút mở lại thanh ngang phía trên (chỉ hiện khi thanh trên đang đóng) -->
+    <div id="top-bar-reopen" class="fixed top-2.5 right-3 z-40 hidden flex items-center gap-1.5">
+      <button
+        onclick="toggleLeftSidebar()"
+        id="reopen-sidebar-mini"
+        class="px-2.5 py-1.5 rounded-lg glass-panel border border-cyan-500/35 text-xs font-mono text-cyan-300 hover:bg-slate-800/90 transition flex items-center gap-1.5 shadow-lg hidden"
+        title="Mở danh sách bài học"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h16" />
+        </svg>
+        <span>Bài học</span>
+      </button>
+
+      <button
+        onclick="toggleTopBar()"
+        class="px-2.5 py-1.5 rounded-lg glass-panel border border-violet-500/40 text-xs font-mono text-violet-200 hover:text-cyan-300 hover:border-cyan-400/50 transition flex items-center gap-1.5 shadow-lg"
+        title="Mở lại thanh 4 chương"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+        </svg>
+        <span>Hiện thanh chương</span>
+      </button>
+    </div>
+
+    <!-- Layout dưới Header: Thanh dọc bài học bên trái + Nội dung bài học hiện tại -->
+    <div class="flex-1 flex relative max-w-[1600px] w-full mx-auto">
+
+      <!-- Overlay trên mobile khi mở sidebar -->
+      <div
+        id="mobile-sidebar-overlay"
+        onclick="toggleLeftSidebar(false)"
+        class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-30 hidden lg:hidden"
+      ></div>
+
+      <!-- Thanh dọc bên trái: CHỈ chứa các bài học của chương đang chọn -->
+      <aside
+        id="left-lesson-sidebar"
+        class="fixed lg:sticky top-0 lg:top-[58px] left-0 z-40 lg:z-20 h-screen lg:h-[calc(100vh-58px)] w-[290px] sm:w-[310px] shrink-0 glass-panel border-r border-violet-500/18 flex flex-col transition-all duration-250 ease-out"
+      >
+        <!-- Tiêu đề chương hiện tại + nút đóng sidebar -->
+        <div class="p-4 border-b border-slate-800/80 flex items-start justify-between gap-2">
+          <div id="sidebar-chapter-header" class="min-w-0 space-y-1">
+            <!-- Render bằng JavaScript -->
+          </div>
+          <button
+            onclick="toggleLeftSidebar(false)"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 border border-transparent hover:border-slate-700 transition shrink-0"
+            title="Thu gọn danh sách bài học"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Danh sách bài học của chương đang chọn -->
+        <div id="sidebar-lessons-list" class="flex-1 overflow-y-auto p-3 space-y-1.5">
+          <!-- Render bằng JavaScript -->
+        </div>
+
+        <!-- Footer nhỏ của thanh trái -->
+        <div class="px-4 py-2.5 border-t border-slate-800/80 font-mono text-[11px] text-slate-500 flex items-center justify-between">
+          <span>Tác giả: <span class="text-violet-300">_ngquyys</span></span>
+          <span id="sidebar-lesson-count">0 bài</span>
+        </div>
+      </aside>
+
+      <!-- Vùng nội dung chính: CHỈ hiển thị nội dung của 1 bài học đang chọn -->
+      <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+        <!-- Thanh mở nhanh sidebar khi sidebar đang đóng (trên desktop & khi thanh trên đang mở) -->
+        <div id="floating-open-sidebar" class="mb-4 hidden">
+          <button
+            onclick="toggleLeftSidebar(true)"
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg glass-panel border border-cyan-500/35 text-xs font-mono text-cyan-300 hover:border-cyan-400/60 transition"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+            <span>Mở danh sách bài học</span>
+          </button>
+        </div>
+
+        <!-- Container duy nhất chứa nội dung bài học hiện tại -->
+        <article id="lesson-content-container" class="max-w-4xl mx-auto space-y-5 pb-14">
+          <!-- Render động bằng JavaScript -->
+        </article>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DỮ LIỆU BÀI HỌC THẬT: 4 tệp JS tách riêng (Chương 1–4)                -->
+  <!-- Đặt trong thư mục data/ cạnh tệp HTML này. Hoạt động trực tiếp khi    -->
+  <!-- mở bằng trình duyệt (file://), không cần web server.                  -->
+  <!-- ===================================================================== -->
+  <script src="data/chapter1.js"></script>
+  <script src="data/chapter2.js"></script>
+  <script src="data/chapter3.js"></script>
+  <script src="data/chapter4.js"></script>
+
+  <!-- JAVASCRIPT: DỮ LIỆU, TRẠNG THÁI, ĐIỀU KHIỂN & HIỆU ỨNG NỀN CANVAS -->
+  <script>
+    // =========================================================================
+    // 1. DANH MỤC 4 CHƯƠNG VÀ 33 BÀI HỌC (TIÊU ĐỀ THEO MỤC LỤC GIÁO TRÌNH)
+    //    Nội dung chi tiết từng bài nằm trong các tệp data/chapter1..4.js
+    // =========================================================================
+    const CURRICULUM = [
+      {
+        id: 1,
+        code: 'Chương 1',
+        shortTitle: 'Networking Fundamentals',
+        title: 'Chương 1. Networking Fundamentals – Nền tảng mạng máy tính',
+        level: 'Cơ bản',
+        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        lessons: [
+          { id: 1, title: 'Tổng quan mạng máy tính, LAN, WAN, Topology và thiết bị mạng' },
+          { id: 2, title: 'Mô hình OSI, TCP/IP và quá trình truyền dữ liệu' },
+          { id: 3, title: 'Ethernet, MAC Address, ARP và nguyên lý hoạt động của Switch' },
+          { id: 4, title: 'IPv4, IPv6, Public IP, Private IP và Subnetting' },
+          { id: 5, title: 'TCP, UDP, ICMP và các giao thức mạng phổ biến' },
+          { id: 6, title: 'VLAN, Trunking, Inter-VLAN Routing và STP' },
+          { id: 7, title: 'Routing: Static Routing, Default Route, OSPF và BGP' },
+          { id: 8, title: 'Network Services: DHCP, DNS, NAT, PAT, NTP và SNMP' },
+          { id: 9, title: 'Wireless Networking, WAN và kết nối giữa các chi nhánh' },
+        ],
+      },
+      {
+        id: 2,
+        code: 'Chương 2',
+        shortTitle: 'Network Security',
+        title: 'Chương 2. Network Security – Bảo mật hạ tầng mạng',
+        level: 'Trung cấp',
+        badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+        lessons: [
+          { id: 10, title: 'Tổng quan Network Security, Threat, Vulnerability và Risk' },
+          { id: 11, title: 'Các hình thức tấn công mạng: ARP Spoofing, IP Spoofing, DoS/DDoS, VLAN Hopping' },
+          { id: 12, title: 'Cryptography, Hashing, PKI, Digital Certificate và TLS' },
+          { id: 13, title: 'Firewall: Stateless, Stateful, NGFW và cách hoạt động' },
+          { id: 14, title: 'ACL, Firewall Rules, NAT và kiểm soát truy cập' },
+          { id: 15, title: 'VPN, IPsec, IKE, Site-to-Site VPN và Remote Access VPN' },
+          { id: 16, title: 'IDS/IPS, NIDS/NIPS, Suricata và Snort' },
+          { id: 17, title: 'AAA, RADIUS, TACACS+, 802.1X và NAC' },
+          { id: 18, title: 'Network Segmentation, DMZ, Zero Trust và Network Hardening' },
+        ],
+      },
+      {
+        id: 3,
+        code: 'Chương 3',
+        shortTitle: 'Operations & Engineering',
+        title: 'Chương 3. Network Operations & Security Engineering – Vận hành và bảo mật chuyên sâu',
+        level: 'Nâng cao',
+        badgeClass: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
+        lessons: [
+          { id: 19, title: 'Thiết kế kiến trúc mạng doanh nghiệp: Core, Distribution, Access' },
+          { id: 20, title: 'Thiết kế hệ thống Firewall, DMZ và bảo mật nhiều lớp' },
+          { id: 21, title: 'Bảo mật hệ thống mạng nhiều VLAN và nhiều chi nhánh' },
+          { id: 22, title: 'Wireshark và phân tích lưu lượng mạng' },
+          { id: 23, title: 'Network Monitoring: Syslog, SNMP, NetFlow và IPFIX' },
+          { id: 24, title: 'Phân tích Firewall Logs, IDS/IPS Alerts và phát hiện bất thường' },
+          { id: 25, title: 'Network Troubleshooting và xử lý sự cố bảo mật' },
+          { id: 26, title: 'Network Incident Response và Network Forensics' },
+          { id: 27, title: 'High Availability, Backup, Disaster Recovery và quản lý cấu hình' },
+          { id: 28, title: 'Cloud Networking, AWS VPC, Azure VNet và Hybrid Cloud' },
+          { id: 29, title: 'Python, Ansible và Network Automation' },
+        ],
+      },
+      {
+        id: 4,
+        code: 'Chương 4',
+        shortTitle: 'Practical Projects',
+        title: 'Chương 4. Practical Projects – Thực hành dự án thực tế',
+        level: 'Chuyên sâu',
+        badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        lessons: [
+          { id: 30, title: 'Xây dựng mạng doanh nghiệp: Router, Switch, VLAN, DHCP, DNS và Routing' },
+          { id: 31, title: 'Triển khai hệ thống bảo mật: Firewall, ACL, NAT, DMZ, VPN và IDS/IPS' },
+          { id: 32, title: 'Xây dựng hệ thống giám sát, phân tích lưu lượng và xử lý sự cố mạng' },
+          { id: 33, title: 'Capstone: Thiết kế, triển khai và bảo vệ toàn bộ hệ thống mạng doanh nghiệp có trụ sở chính và các chi nhánh' },
+        ],
+      },
+    ];
+
+    // Gộp toàn bộ dữ liệu bài học thật từ 4 tệp data/chapter1..4.js thành bảng tra theo lessonId
+    const LESSON_DATA = (() => {
+      const store = window.CURRICULUM_DATA || {};
+      const map = {};
+      Object.keys(store).forEach((chapterId) => {
+        (store[chapterId] || []).forEach((lesson) => {
+          if (lesson && typeof lesson.id === 'number') map[lesson.id] = lesson;
+        });
+      });
+      return map;
+    })();
+
+    // 8 mục lý thuyết/thực hành đầu tiên của cấu trúc bài học chuẩn
+    const MANDATORY_SECTIONS = [
+      {
+        num: '01',
+        title: 'Mục tiêu bài học',
+        desc: 'Chuẩn đầu ra về kiến thức, kỹ năng cấu hình và tư duy phân tích cần đạt được sau khi hoàn thành bài học này.',
+      },
+      {
+        num: '02',
+        title: 'Khái niệm và bản chất',
+        desc: 'Định nghĩa cốt lõi, lý do ra đời và bản chất kỹ thuật của công nghệ, mô hình hoặc giao thức.',
+      },
+      {
+        num: '03',
+        title: 'Cơ chế hoạt động chi tiết',
+        desc: 'Quy trình xử lý từng bước (step-by-step), cấu trúc gói tin, trạng thái và bảng chuyển tiếp liên quan.',
+      },
+      {
+        num: '04',
+        title: 'Sơ đồ và ví dụ thực tế',
+        desc: 'Sơ đồ kiến trúc mạng (Topology / Sequence Diagram) kèm ví dụ tình huống cụ thể giúp hiểu rõ luồng dữ liệu.',
+      },
+      {
+        num: '05',
+        title: 'Ứng dụng trong doanh nghiệp',
+        desc: 'Cách triển khai thực tế trong hạ tầng mạng doanh nghiệp (Campus, Data Center, Branch Office).',
+      },
+      {
+        num: '06',
+        title: 'Lab thực hành có hướng dẫn',
+        desc: 'Mô hình Lab, bảng quy hoạch địa chỉ IP, yêu cầu cấu hình, câu lệnh kiểm tra (Verification) và kết quả mong đợi.',
+      },
+      {
+        num: '07',
+        title: 'Tình huống Troubleshooting',
+        desc: 'Phân tích sự cố thực tế: triệu chứng (Symptom), quy trình khoanh vùng, lệnh chẩn đoán và hướng khắc phục.',
+      },
+      {
+        num: '08',
+        title: 'Liên hệ bảo mật',
+        desc: 'Các rủi ro/lỗ hổng liên quan, kỹ thuật tấn công phổ biến và biện pháp phòng thủ, gia cố (Hardening).',
+      },
+    ];
+
+    // Phân bổ tối thiểu 12 bài tập chuẩn
+    const EXERCISE_GROUPS = [
+      { name: 'Lý thuyết', count: 5, color: 'text-cyan-300', bg: 'bg-cyan-500/10 border-cyan-500/25', prefix: 'LT' },
+      { name: 'Vận dụng', count: 3, color: 'text-sky-300', bg: 'bg-sky-500/10 border-sky-500/25', prefix: 'VD' },
+      { name: 'Thực hành', count: 2, color: 'text-violet-300', bg: 'bg-violet-500/10 border-violet-500/25', prefix: 'TH' },
+      { name: 'Troubleshooting', count: 1, color: 'text-amber-300', bg: 'bg-amber-500/10 border-amber-500/25', prefix: 'TS' },
+      { name: 'Nâng cao', count: 1, color: 'text-rose-300', bg: 'bg-rose-500/10 border-rose-500/25', prefix: 'NC' },
+    ];
+
+    // =========================================================================
+    // 2. TRẠNG THÁI ỨNG DỤNG
+    // =========================================================================
+    let activeChapterId = 1;
+    let activeLessonId = 1;
+    let isTopBarOpen = true;
+    let isLeftSidebarOpen = true;
+
+    // =========================================================================
+    // 3. CHUYỂN ĐỔI GIỮA TRANG CHỦ & PHẦN HỌC
+    // =========================================================================
+    function enterLearningView() {
+      document.getElementById('intro-view').classList.add('hidden');
+      document.getElementById('learning-view').classList.remove('hidden');
+      renderTopChapterBar();
+      renderLeftSidebar();
+      renderCurrentLesson();
+      updatePanelVisibility();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function returnToIntro() {
+      document.getElementById('learning-view').classList.add('hidden');
+      document.getElementById('intro-view').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    // =========================================================================
+    // 4. ĐÓNG / MỞ THANH NGANG PHÍA TRÊN & THANH DỌC BÊN TRÁI
+    // =========================================================================
+    function toggleTopBar(forceState) {
+      isTopBarOpen = typeof forceState === 'boolean' ? forceState : !isTopBarOpen;
+      updatePanelVisibility();
+    }
+
+    function toggleLeftSidebar(forceState) {
+      isLeftSidebarOpen = typeof forceState === 'boolean' ? forceState : !isLeftSidebarOpen;
+      updatePanelVisibility();
+    }
+
+    function updatePanelVisibility() {
+      const topBar = document.getElementById('top-chapter-bar');
+      const topBarReopen = document.getElementById('top-bar-reopen');
+      const reopenSidebarMini = document.getElementById('reopen-sidebar-mini');
+      const sidebar = document.getElementById('left-lesson-sidebar');
+      const overlay = document.getElementById('mobile-sidebar-overlay');
+      const floatingOpenSidebar = document.getElementById('floating-open-sidebar');
+
+      // Thanh ngang phía trên
+      if (isTopBarOpen) {
+        topBar.classList.remove('hidden');
+        topBarReopen.classList.add('hidden');
+        sidebar.classList.add('lg:top-[58px]', 'lg:h-[calc(100vh-58px)]');
+        sidebar.classList.remove('lg:top-0', 'lg:h-screen');
+      } else {
+        topBar.classList.add('hidden');
+        topBarReopen.classList.remove('hidden');
+        sidebar.classList.remove('lg:top-[58px]', 'lg:h-[calc(100vh-58px)]');
+        sidebar.classList.add('lg:top-0', 'lg:h-screen');
+      }
+
+      // Thanh dọc bên trái
+      const isDesktop = window.innerWidth >= 1024;
+      if (isLeftSidebarOpen) {
+        sidebar.classList.remove('hidden', '-translate-x-full');
+        if (!isDesktop) overlay.classList.remove('hidden');
+        else overlay.classList.add('hidden');
+        floatingOpenSidebar.classList.add('hidden');
+        reopenSidebarMini.classList.add('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        if (isDesktop) sidebar.classList.add('hidden');
+        overlay.classList.add('hidden');
+        if (isTopBarOpen) {
+          floatingOpenSidebar.classList.remove('hidden');
+          reopenSidebarMini.classList.add('hidden');
+        } else {
+          floatingOpenSidebar.classList.add('hidden');
+          reopenSidebarMini.classList.remove('hidden');
+        }
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('learning-view').classList.contains('hidden')) {
+        updatePanelVisibility();
+      }
+    });
+
+    // =========================================================================
+    // 5. RENDER THANH 4 CHƯƠNG (TRÊN) & BÀI HỌC CỦA CHƯƠNG (TRÁI)
+    // =========================================================================
+    function renderTopChapterBar() {
+      const nav = document.getElementById('top-chapters-nav');
+      nav.innerHTML = CURRICULUM.map((ch) => {
+        const isActive = ch.id === activeChapterId;
+        return `
+          <button
+            onclick="selectChapter(${ch.id})"
+            class="px-3 py-1.5 rounded-lg border text-left transition whitespace-nowrap shrink-0 flex items-center gap-2 ${
+              isActive
+                ? 'chapter-tab-active font-medium'
+                : 'bg-slate-900/60 border-slate-800/90 text-slate-400 hover:text-slate-100 hover:border-slate-700'
+            }"
+          >
+            <span class="font-mono text-xs ${isActive ? 'text-cyan-300' : 'text-slate-500'}">${ch.code}</span>
+            <span class="text-xs hidden xl:inline">${ch.shortTitle}</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono border ${ch.badgeClass} hidden sm:inline">
+              ${ch.level}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectChapter(chapterId) {
+      activeChapterId = chapterId;
+      const chapter = CURRICULUM.find((c) => c.id === chapterId);
+      if (!chapter) return;
+
+      // Tự động chọn bài học đầu tiên của chương mới
+      if (chapter.lessons.length > 0) {
+        activeLessonId = chapter.lessons[0].id;
+      }
+
+      // Đảm bảo thanh dọc bên trái mở ra để người học thấy danh sách bài của chương
+      if (!isLeftSidebarOpen) {
+        isLeftSidebarOpen = true;
+      }
+
+      renderTopChapterBar();
+      renderLeftSidebar();
+      renderCurrentLesson();
+      updatePanelVisibility();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderLeftSidebar() {
+      const chapter = CURRICULUM.find((c) => c.id === activeChapterId);
+      if (!chapter) return;
+
+      const header = document.getElementById('sidebar-chapter-header');
+      header.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-xs font-semibold text-cyan-300">${chapter.code}</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-mono border ${chapter.badgeClass}">${chapter.level}</span>
+        </div>
+        <h2 class="text-xs font-semibold text-slate-100 leading-snug">
+          ${chapter.title.replace(/^Chương \d+\.\s*/, '')}
+        </h2>
+      `;
+
+      const list = document.getElementById('sidebar-lessons-list');
+      list.innerHTML = chapter.lessons
+        .map((lesson) => {
+          const isActive = lesson.id === activeLessonId;
+          return `
+            <button
+              onclick="selectLesson(${lesson.id})"
+              class="w-full text-left px-3 py-2.5 rounded-lg border border-transparent text-xs transition flex items-start gap-2.5 ${
+                isActive
+                  ? 'lesson-item-active font-medium'
+                  : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/55 border-l-2'
+              }"
+            >
+              <span class="font-mono text-[11px] shrink-0 mt-0.5 ${isActive ? 'text-cyan-300' : 'text-slate-500'}">
+                ${String(lesson.id).padStart(2, '0')}
+              </span>
+              <span class="leading-snug">${lesson.title}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      document.getElementById('sidebar-lesson-count').textContent = `${chapter.lessons.length} bài học`;
+    }
+
+    function selectLesson(lessonId) {
+      activeLessonId = lessonId;
+      renderLeftSidebar();
+      renderCurrentLesson();
+
+      // Trên mobile, tự động thu gọn thanh bên trái sau khi chọn bài để đọc nội dung thoải mái
+      if (window.innerWidth < 1024) {
+        isLeftSidebarOpen = false;
+        updatePanelVisibility();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 6. RENDER DUY NHẤT NỘI DUNG CỦA BÀI HỌC HIỆN TẠI (DỮ LIỆU THẬT TỪ DOCX)
+    // =========================================================================
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // Render từng khối nội dung của bài: đoạn văn, tiêu đề phụ, danh sách, bảng,
+    // sơ đồ ASCII và khối lệnh CLI/Python/YAML có nút Copy.
+    function renderLessonBlock(block) {
+      switch (block.t) {
+        case 'h':
+          return `<h3 class="pt-1 text-sm sm:text-base font-semibold text-cyan-200 leading-snug">${block.html}</h3>`;
+
+        case 'cap':
+          return `<div class="text-xs sm:text-[13px] text-slate-300 leading-relaxed">${block.html}</div>`;
+
+        case 'p':
+          return `<p>${block.html}</p>`;
+
+        case 'ul':
+          return `<ul>${block.items.map((item) => `<li>${item}</li>`).join('')}</ul>`;
+
+        case 'ol':
+          return `<ol>${block.items.map((item) => `<li>${item}</li>`).join('')}</ol>`;
+
+        case 'table': {
+          const headHtml = block.headers.map((h) => `<th>${h}</th>`).join('');
+          const bodyHtml = block.rows
+            .map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`)
+            .join('');
+          return `<div class="rich-table-wrap"><table class="rich-table"><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table></div>`;
+        }
+
+        case 'pre': {
+          const cap = block.label
+            ? `<div class="code-head"><div class="code-label">${block.label}</div></div>`
+            : '';
+          return `<div class="ascii-shell">${cap}<pre><code>${escapeHtml(block.code)}</code></pre></div>`;
+        }
+
+        case 'code': {
+          const cap = block.label || 'Cấu hình / Lệnh thực hành';
+          return `
+            <div class="code-shell">
+              <div class="code-head">
+                <div class="code-label">${cap}</div>
+                <button type="button" onclick="copyCode(this)" class="copy-btn" title="Sao chép toàn bộ nội dung khối lệnh">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <pre><code>${escapeHtml(block.code)}</code></pre>
+            </div>`;
+        }
+
+        default:
+          return '';
+      }
+    }
+
+    function renderCurrentLesson() {
+      const chapter = CURRICULUM.find((c) => c.id === activeChapterId);
+      const lesson = chapter?.lessons.find((l) => l.id === activeLessonId);
+      const container = document.getElementById('lesson-content-container');
+      if (!chapter || !lesson) return;
+
+      const lessonData = LESSON_DATA[lesson.id];
+      const lessonIndex = chapter.lessons.findIndex((l) => l.id === lesson.id);
+      const prevLesson = lessonIndex > 0 ? chapter.lessons[lessonIndex - 1] : null;
+      const nextLesson = lessonIndex < chapter.lessons.length - 1 ? chapter.lessons[lessonIndex + 1] : null;
+
+      // 8 mục đầu tiên: nội dung thật lấy từ data/chapter1..4.js (mở sẵn mục 01)
+      const sectionsHtml = MANDATORY_SECTIONS.map((sec, idx) => {
+        const isOpen = idx === 0;
+        const dataSection = lessonData?.sections?.[idx];
+        const blocks = dataSection?.blocks || [];
+        const bodyHtml = blocks.length
+          ? blocks.map(renderLessonBlock).join('')
+          : `<p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${sec.desc}</p>`;
+        return `
+          <div class="glass-panel rounded-xl overflow-hidden">
+            <button
+              onclick="toggleAccordion(this)"
+              class="w-full px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-slate-800/40 transition"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="font-mono text-xs font-semibold px-2 py-1 rounded-md bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 shrink-0">
+                  Mục ${sec.num}
+                </span>
+                <span class="font-semibold text-sm sm:text-base text-slate-100">${sec.title}</span>
+              </div>
+              <svg class="accordion-icon w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <div class="accordion-content ${isOpen ? 'open' : ''}">
+              <div class="accordion-inner">
+                <div class="px-4 sm:px-5 pb-5 pt-3.5 border-t border-slate-800/70 lesson-rich space-y-3">
+                  ${bodyHtml}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Mục 09: 12 bài tập thật (5 LT, 3 VD, 2 TH, 1 TS, 1 NC) kèm nút ẩn/hiện đáp án
+      const exercises = lessonData?.exercises || [];
+      const groupCounter = {};
+      const exercisesHtml = exercises.map((ex) => {
+        const group = EXERCISE_GROUPS.find((g) => g.prefix === ex.tag) || EXERCISE_GROUPS[0];
+        groupCounter[group.prefix] = (groupCounter[group.prefix] || 0) + 1;
+        const exId = `ans-${lesson.id}-${ex.n}`;
+        const exNum = String(ex.n).padStart(2, '0');
+        return `
+          <div class="p-4 rounded-lg bg-slate-900/65 border border-slate-800/90 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-semibold ${group.color}">Bài tập ${exNum}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-mono border ${group.bg} ${group.color}">
+                  ${group.name} (${group.prefix}-${groupCounter[group.prefix]})
+                </span>
+              </div>
+              <button
+                type="button"
+                onclick="toggleAnswer('${exId}', this)"
+                class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition"
+              >
+                Hiện đáp án
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${ex.q}</p>
+            <div id="${exId}" class="hidden p-3 rounded-lg bg-violet-950/35 border border-violet-500/30 text-xs text-violet-200/95 leading-relaxed space-y-1.5">
+              <div class="whitespace-pre-wrap break-words">${ex.a || 'Chưa có nội dung đáp án.'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="space-y-5 fade-in-soft">
+          <!-- Header của bài học hiện tại -->
+          <div class="glass-panel rounded-xl p-6 sm:p-7 space-y-3.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md font-mono text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                Bài ${String(lesson.id).padStart(2, '0')} / 33
+              </span>
+              <span class="px-2.5 py-1 rounded-md font-mono text-xs border ${chapter.badgeClass}">
+                ${chapter.level}
+              </span>
+              <span class="text-xs text-slate-400">${chapter.code} · ${chapter.shortTitle}</span>
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-50 leading-snug">
+              ${lesson.title}
+            </h1>
+
+            ${lessonData?.desc ? `<p class="text-sm text-slate-300 leading-relaxed">${lessonData.desc}</p>` : ''}
+
+            <p class="text-xs font-mono text-slate-400">
+              9 mục nội dung chuẩn · 12 bài tập (5 LT · 3 VD · 2 TH · 1 TS · 1 NC) kèm đáp án ẩn/hiện riêng.
+            </p>
+          </div>
+
+          <!-- 8 mục bắt buộc đầu tiên -->
+          <div class="space-y-3">
+            ${sectionsHtml}
+          </div>
+
+          <!-- Mục 09: Bài tập và đáp án -->
+          <div class="glass-panel rounded-xl p-5 sm:p-6 border border-violet-500/25 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs font-semibold px-2 py-1 rounded-md bg-violet-500/15 border border-violet-500/30 text-violet-300">
+                  Mục 09
+                </span>
+                <h2 class="font-semibold text-base sm:text-lg text-slate-100">Bài tập và đáp án</h2>
+              </div>
+              <div class="font-mono text-[11px] text-slate-400">
+                5 Lý thuyết · 3 Vận dụng · 2 Thực hành · 1 Troubleshooting · 1 Nâng cao
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              ${exercisesHtml}
+            </div>
+          </div>
+
+          <!-- Điều hướng nhanh bài trước / bài tiếp theo trong chương -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+            ${
+              prevLesson
+                ? `<button onclick="selectLesson(${prevLesson.id})" class="min-w-0 max-w-full px-4 py-3 rounded-lg glass-card text-left flex items-center gap-3">
+                    <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    <div class="min-w-0">
+                      <div class="font-mono text-[10px] text-slate-500 uppercase">Bài trước</div>
+                      <div class="text-xs sm:text-sm text-slate-200 font-medium truncate">Bài ${String(prevLesson.id).padStart(2, '0')} · ${prevLesson.title}</div>
+                    </div>
+                  </button>`
+                : `<div></div>`
+            }
+
+            ${
+              nextLesson
+                ? `<button onclick="selectLesson(${nextLesson.id})" class="min-w-0 max-w-full px-4 py-3 rounded-lg glass-card text-right flex items-center justify-end gap-3">
+                    <div class="min-w-0">
+                      <div class="font-mono text-[10px] text-slate-500 uppercase">Bài tiếp theo</div>
+                      <div class="text-xs sm:text-sm text-slate-200 font-medium truncate">Bài ${String(nextLesson.id).padStart(2, '0')} · ${nextLesson.title}</div>
+                    </div>
+                    <svg class="w-4 h-4 text-violet-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>`
+                : `<div></div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleAccordion(btn) {
+      const content = btn.nextElementSibling;
+      const icon = btn.querySelector('.accordion-icon');
+      content.classList.toggle('open');
+      icon.classList.toggle('rotate-180');
+    }
+
+    function toggleAnswer(id, btn) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const isHidden = el.classList.toggle('hidden');
+      btn.textContent = isHidden ? 'Hiện đáp án' : 'Ẩn đáp án';
+    }
+
+    // Sao chép nội dung khối lệnh; có fallback cho trình duyệt mở trực tiếp file://
+    function copyCode(btn) {
+      const shell = btn.closest('.code-shell');
+      const codeEl = shell ? shell.querySelector('pre code') : null;
+      if (!codeEl) return;
+      const text = codeEl.textContent;
+      const labelEl = btn.querySelector('span');
+      const showResult = (ok) => {
+        if (btn._copyTimer) clearTimeout(btn._copyTimer);
+        if (labelEl) labelEl.textContent = ok ? 'Đã copy!' : 'Lỗi copy';
+        btn.classList.toggle('copy-btn-ok', ok);
+        btn._copyTimer = setTimeout(() => {
+          if (labelEl) labelEl.textContent = 'Copy';
+          btn.classList.remove('copy-btn-ok');
+        }, 1600);
+      };
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          showResult(ok);
+        } catch (err) {
+          showResult(false);
+        }
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showResult(true)).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    // =========================================================================
+    // 7. HIỆU ỨNG NỀN CANVAS: NETWORK NODES & CRYPTOGRAPHY CHARACTERS
+    // =========================================================================
+    function initNetworkCanvas() {
+      const canvas = document.getElementById('network-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const nodeCount = Math.min(48, Math.floor((width * height) / 28000));
+      const nodes = Array.from({ length: nodeCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: Math.random() * 1.8 + 1,
+        isViolet: Math.random() > 0.5,
+      }));
+
+      const glyphs = ['0', '1', '0x', 'AF', '3F', 'E8', 'SHA', 'TLS', 'AES', '::', 'FF', '9C', 'RSA'];
+      const floaters = Array.from({ length: 18 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vy: Math.random() * 0.24 + 0.12,
+        text: glyphs[Math.floor(Math.random() * glyphs.length)],
+        alpha: Math.random() * 0.11 + 0.04,
+      }));
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        ctx.font = '11px "JetBrains Mono", monospace';
+        for (const f of floaters) {
+          f.y -= f.vy;
+          if (f.y < -20) {
+            f.y = height + 20;
+            f.x = Math.random() * width;
+          }
+          ctx.fillStyle = `rgba(167, 139, 250, ${f.alpha})`;
+          ctx.fillText(f.text, f.x, f.y);
+        }
+
+        const maxDist = 145;
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          a.x += a.vx;
+          a.y += a.vy;
+
+          if (a.x < 0 || a.x > width) a.vx *= -1;
+          if (a.y < 0 || a.y > height) a.vy *= -1;
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (dist < maxDist) {
+              const opacity = (1 - dist / maxDist) * 0.14;
+              ctx.strokeStyle = a.isViolet
+                ? `rgba(139, 92, 246, ${opacity})`
+                : `rgba(34, 211, 238, ${opacity})`;
+              ctx.lineWidth = 0.8;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+
+          ctx.fillStyle = a.isViolet
+            ? 'rgba(167, 139, 250, 0.35)'
+            : 'rgba(34, 211, 238, 0.35)';
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initNetworkCanvas();
+    });
+  </script>
+</body>
+</html>
